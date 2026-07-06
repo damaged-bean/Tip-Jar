@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-218ef815c01b91bb69d2542009fb3cf6dfc1d9a1",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.9.1"
+  },
+  "userSourceNameMap": {
+    "contracts/TipJar.sol": "project/contracts/TipJar.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/TipJar.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract TipJar {\r\n    struct Tip { address from; uint256 amount; string note; uint256 timestamp; }\r\n    address public owner;\r\n    Tip[] private tips;\r\n    uint256 public totalRaised;\r\n    event Tipped(address indexed from, uint256 amount, string note);\r\n\r\n    constructor() { owner = msg.sender; }\r\n    function tip(string calldata note) external payable {\r\n        require(msg.value > 0, \"send ETH\");\r\n        require(bytes(note).length <= 200, \"note too long\");\r\n        tips.push(Tip(msg.sender, msg.value, note, block.timestamp));\r\n        totalRaised += msg.value;\r\n        emit Tipped(msg.sender, msg.value, note);\r\n    }\r\n    function getTips() external view returns (Tip[] memory) { return tips; }\r\n    function withdraw() external {\r\n        require(msg.sender == owner, \"not owner\");\r\n        uint256 bal = address(this).balance;\r\n        require(bal > 0, \"empty\");\r\n        (bool ok, ) = owner.call{value: bal}(\"\");\r\n        require(ok, \"transfer failed\");\r\n    }\r\n}"
+      }
+    }
+  }
+}
